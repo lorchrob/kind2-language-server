@@ -220,7 +220,7 @@ public class Kind2LanguageServer
       InitializeParams params) {
     return CompletableFuture.supplyAsync(() -> {
       client.logMessage(
-          new MessageParams(MessageType.Info, "Initializing server..."));
+          new MessageParams(MessageType.Info, "Initializing server for Rob..."));
       ServerCapabilities sCapabilities = new ServerCapabilities();
       TextDocumentSyncOptions syncOptions = new TextDocumentSyncOptions();
       syncOptions.setOpenClose(true);
@@ -360,6 +360,8 @@ public class Kind2LanguageServer
           "Checking component " + name + " in " + uri + "..."));
       analysisResults.get(uri).remove(name);
       Result result = new Result();
+      client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 1"));
       IProgressMonitor monitor = new IProgressMonitor() {
         @Override
         public boolean isCanceled() {
@@ -371,19 +373,36 @@ public class Kind2LanguageServer
         }
       };
 
+      client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 2"));
+
       try {
         if (workingDirectory == null) {
           workingDirectory = client.workspaceFolders().get().get(0).getUri();
         }
+        client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 3"));
         Kind2Api api = getCheckKind2Api(name, false);
+        client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 4"));
         api.includeDir(Paths.get(new URI(uri)).getParent().toString());
+        client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 5"));
         String filepath = computeRelativeFilepath(workingDirectory, uri);
+        client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 6"));
         api.setFakeFilepath(filepath);
+        client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 7"));
         api.execute(getText(uri), 
                             result, 
                             monitor);
+        client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 8"));
       } catch (Kind2Exception | IOException | URISyntaxException
           | InterruptedException | ExecutionException e) {
+        client.logMessage(new MessageParams(MessageType.Info,
+          "Got here 9"));
         throw new ResponseErrorException(new ResponseError(
             ResponseErrorCode.InternalError, e.getMessage(), e));
       }
@@ -798,6 +817,15 @@ private MCSCategory stringToMCSCategory(String cat){
       Kind2Api.KIND2 = configs.get("kind2_path").getAsString();
     }
     Kind2Api api = new Kind2Api();
+    
+    // Enable debug mode to forward Java API debug messages to VS Code output
+    if (client != null) {
+      LanguageServerDebugWriter debugWriter = new LanguageServerDebugWriter(client);
+      // Use setApiDebugOutputOnly to forward debug messages to VS Code output channel only
+      // (no temporary file created). If this method is not available, use setApiDebug instead.
+      api.setApiDebugOutputOnly(debugWriter);
+    }
+    
     JsonObject smtConfigs = configs.get("smt").getAsJsonObject();
     SolverOption solver = stringToSolver(
         smtConfigs.get("smt_solver").getAsString());

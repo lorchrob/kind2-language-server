@@ -8,7 +8,10 @@ repositories {
 }
 
 dependencies {
-  implementation 'edu.uiowa.cs.clc:kind2-java-api:0.5.4'
+  // Use local JAR file for Java API (contains debug methods)
+  implementation files('lib/kind2-java-api.jar')
+  // Fallback to Maven if local JAR is not available
+  // implementation 'edu.uiowa.cs.clc:kind2-java-api:0.5.4'
   implementation 'org.eclipse.lsp4j:org.eclipse.lsp4j:0.13.0'
   testImplementation 'org.junit.jupiter:junit-jupiter-api:5.7.2'
   testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.7.2'
